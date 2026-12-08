@@ -1,123 +1,392 @@
-# Sistema de Matriculas Universitarias
+<!-- Template de README adaptado de: https://github.com/joaopauloaramuni/desenvolvimento-e-integracao-de-aplicacoes-web -->
 
-Sistema web para informatizar o processo de matriculas (back-end em Spring Boot + MongoDB, front-end em React/Vite).
+---
 
-## Status
+# 🎓 SGM — Sistema de Matrículas Universitárias 👨‍💻
 
-Funcional. Back-end REST e front-end React cobrindo os fluxos de secretaria, aluno e professor. A interface prioriza telas simples e funcionais (tabelas e formulários), sem elementos decorativos.
+> [!NOTE]
+> Sistema web para informatizar o processo de matrículas de uma universidade: geração de currículo por semestre, matrícula e cancelamento pelo aluno, ativação/cancelamento automático de disciplinas, controle de vagas, notificação ao sistema de cobrança e consulta de alunos pelos professores.
 
-## Tecnologias
+<table>
+  <tr>
+    <td width="800px">
+      <div align="justify">
+        O <b>SGM</b> centraliza a operação de matrículas acadêmicas em um único lugar. A <i>secretaria</i> mantém usuários, cursos, disciplinas e currículos; o <i>aluno</i> escolhe até 4 disciplinas obrigatórias e 2 optativas por semestre e pode cancelar matrículas enquanto o período estiver aberto; o <i>professor</i> consulta os alunos matriculados em cada disciplina. Ao encerrar o período, o sistema ativa disciplinas com pelo menos 3 alunos e cancela as demais, respeitando o limite de 60 alunos por disciplina. O objetivo é substituir controles manuais por um fluxo claro, com regras de negócio aplicadas no back-end e uma interface simples e funcional.
+      </div>
+    </td>
+    <td>
+      <div align="center">
+        <img src="https://img.shields.io/badge/SGM-Matr%C3%ADculas-2563eb?style=for-the-badge" alt="Logo SGM" width="160px"/>
+      </div>
+    </td>
+  </tr>
+</table>
 
-- Back-end: Java 25, Spring Boot, Spring Data MongoDB
-- Banco: MongoDB (Atlas ou local)
-- Front-end: React + Vite + TypeScript
+---
 
-## Estrutura do repositorio
+## 🚧 Status do Projeto
 
-- `SGM/` : back-end (Spring Boot, Maven)
-- `frontend/` : front-end (Vite + React + TS)
-- `docs/` : diagramas do projeto (casos de uso e classes)
-- `.env.example` : modelo de variaveis de ambiente (back-end)
-- `frontend/.env.example` : modelo para o front-end
+![Status](https://img.shields.io/badge/Status-Funcional-15803d?style=for-the-badge)
+![Versão](https://img.shields.io/badge/Vers%C3%A3o-0.0.1--SNAPSHOT-blue?style=for-the-badge)
+![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-green?style=for-the-badge)
 
-## Documentação
+![Java](https://img.shields.io/badge/Java-25-007ec6?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.0.10-007ec6?style=for-the-badge&logo=springboot&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Atlas%20%7C%20Local-007ec6?style=for-the-badge&logo=mongodb&logoColor=white)
+![React](https://img.shields.io/badge/React-19.3.1-007ec6?style=for-the-badge&logo=react&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8.4.0-007ec6?style=for-the-badge&logo=vite&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-7.0.2-007ec6?style=for-the-badge&logo=typescript&logoColor=white)
 
-- Diagrama de casos de uso: [`docs/casos_de_uso.png`](docs/casos_de_uso.png)
-- Diagrama de classes: [`docs/diagrama_classes.png`](docs/diagrama_classes.png)
+![GitHub last commit](https://img.shields.io/github/last-commit/T0RR35/Sistema_Matriculas?style=for-the-badge&logo=clockify)
+![GitHub repo size](https://img.shields.io/github/repo-size/T0RR35/Sistema_Matriculas?style=for-the-badge&logo=files)
+![GitHub language count](https://img.shields.io/github/languages/count/T0RR35/Sistema_Matriculas?style=for-the-badge)
 
-### Casos de uso
+---
 
-![Diagrama de casos de uso](docs/casos_de_uso.png)
+## 📚 Índice
+- [Links Úteis](#-links-úteis)
+- [Sobre o Projeto](#-sobre-o-projeto)
+- [Funcionalidades Principais](#-funcionalidades-principais)
+- [Tecnologias Utilizadas](#-tecnologias-utilizadas)
+- [Arquitetura](#-arquitetura)
+  - [Diagramas](#diagramas)
+- [Instalação e Execução](#-instalação-e-execução)
+  - [Pré-requisitos](#pré-requisitos)
+  - [Variáveis de Ambiente](#-variáveis-de-ambiente)
+  - [Instalação de Dependências](#-instalação-de-dependências)
+  - [Banco de Dados (MongoDB)](#-banco-de-dados-mongodb)
+  - [Como Executar a Aplicação](#-como-executar-a-aplicação)
+- [Estrutura de Pastas](#-estrutura-de-pastas)
+- [Demonstração](#-demonstração)
+- [Endpoints Principais](#-endpoints-principais)
+- [Testes](#-testes)
+- [Documentações utilizadas](#-documentações-utilizadas)
+- [Autores](#-autores)
+- [Contribuição](#-contribuição)
+- [Licença](#-licença)
 
-### Diagrama de classes
+---
 
-![Diagrama de classes](docs/diagrama_classes.png)
+## 🔗 Links Úteis
 
-## Configuracao (Back-end)
+* 📖 **Documentação:** Diagramas em [`docs/`](./docs)
+* 🔌 **API (local):** `http://localhost:8080`
+* 💻 **Aplicação Web (local):** `http://localhost:5173`
 
-1. Entre na pasta do back-end:
-   ```bash
-   cd SGM
-   ```
-2. Configure variaveis de ambiente (veja `.env.example` na raiz):
-   - `SERVER_PORT` (ex: 8080)
-   - `MONGODB_URI` (string do MongoDB Atlas)
-   - `MONGODB_DATABASE` (ex: sgm)
-3. Rode:
-   ```bash
-   mvn spring-boot:run
-   ```
+> 💡 O projeto não possui deploy público no momento; a execução é local conforme a seção [Instalação e Execução](#-instalação-e-execução).
 
-## Configuracao (Front-end)
+---
 
-1. Entre na pasta do front-end:
-   ```bash
-   cd frontend
-   ```
-2. Instale dependencias:
-   ```bash
-   npm install
-   ```
-3. (Opcional) Crie `.env` baseado em `frontend/.env.example`:
-   - `VITE_API_URL=http://localhost:8080`
-4. Rode:
-   ```bash
-   npm run dev
-   ```
+## 📝 Sobre o Projeto
 
-## Contas de demonstração
+O SGM nasceu da necessidade de organizar o processo de matrícula de uma universidade, que normalmente envolve várias etapas manuais e regras que se perdem facilmente.
 
-O seed é criado automaticamente quando o banco está vazio (`DataLoader`). Senhas padrão `123`:
+- **Por que existe:** automatizar a geração de currículos por semestre e o fluxo de matrícula dos alunos.
+- **Problema que resolve:** controlar limites de disciplinas (4 obrigatórias + 2 optativas), vagas por disciplina (máximo 60), cancelamento dentro do período e ativação automática de disciplinas no fechamento.
+- **Contexto:** projeto acadêmico de desenvolvimento web full-stack.
+- **Onde pode ser utilizado:** secretarias acadêmicas, protótipos de sistemas de gestão educacional e demonstrações de regras de negócio de matrícula.
+
+> [!NOTE]
+> As regras de negócio ficam no back-end (camada de serviços) e a interface apenas reflete o estado retornado pela API.
+
+---
+
+## ✨ Funcionalidades Principais
+
+- 🔐 **Autenticação:** login com senha validada por hash BCrypt para todos os perfis.
+- 🗂️ **Gestão de usuários:** cadastro de alunos, professores e acessos da secretaria.
+- 🎓 **Gestão de cursos:** nome, quantidade de créditos e disciplinas que compõem o curso.
+- 📚 **Gestão de disciplinas:** código, créditos, curso vinculado e professor responsável.
+- 📅 **Currículo por semestre:** seleção das disciplinas ofertadas e controle de abertura/fechamento do período.
+- 📝 **Matrícula do aluno:** até 4 disciplinas obrigatórias e 2 optativas por currículo.
+- ❌ **Cancelamento:** aluno pode cancelar matrículas enquanto o período estiver aberto.
+- ✅ **Ativação automática:** ao encerrar o período, disciplinas com ≥ 3 alunos são ativadas; as demais são canceladas.
+- 👥 **Controle de vagas:** limite de 60 alunos por disciplina.
+- 💳 **Notificação de cobrança:** ao finalizar, o sistema de cobrança é notificado com as disciplinas do semestre.
+- 👨‍🏫 **Área do professor:** consulta dos alunos matriculados em cada disciplina.
+
+---
+
+## 🛠 Tecnologias Utilizadas
+
+### 💻 Front-end
+
+* **Framework/Biblioteca:** React 19.3.1
+* **Linguagem:** TypeScript 7.0.2
+* **Estilização:** CSS próprio (tema simples e funcional)
+* **Build Tool:** Vite 8.4.0
+* **Lint:** oxlint
+
+### 🖥️ Back-end
+
+* **Linguagem/Runtime:** Java 25 (JDK)
+* **Framework:** Spring Boot 4.0.10
+* **Banco de Dados:** MongoDB (Atlas ou local)
+* **Persistência:** Spring Data MongoDB
+* **Autenticação/Segurança:** Spring Security Crypto (BCrypt)
+
+---
+
+## 🏗 Arquitetura
+
+O projeto é um monólito dividido em duas aplicações:
+
+- **Back-end (`SGM/`)** — API REST em Spring Boot organizada em camadas:
+  - `controller`: exposição dos endpoints REST.
+  - `services`: regras de negócio (matrícula, currículo, ativação de disciplinas).
+  - `repository`: acesso ao MongoDB via Spring Data.
+  - `model`: entidades do domínio.
+  - `config`: configurações gerais, CORS e carga de dados de demonstração (`DataLoader`).
+  - `controller/GlobalExceptionHandler`: tradução de erros de negócio em respostas HTTP 400.
+- **Front-end (`frontend/`)** — SPA em React/Vite que consome a API:
+  - `service/api.ts`: cliente HTTP tipado.
+  - `types`: modelos TypeScript compartilhados.
+  - `components`: layout, ícones e componentes de UI reutilizáveis.
+  - `pages`: telas de login, aluno, professor e secretaria.
+
+**Fluxo resumido:** o aluno escolhe disciplinas de um currículo aberto → a API valida limites, vagas e período → grava a matrícula → ao encerrar o período a API ativa/cancela disciplinas → o aluno finaliza e o sistema de cobrança é notificado.
+
+### Diagramas
+
+| Casos de Uso | Diagrama de Classes |
+| :---: | :---: |
+| <img src="docs/casos_de_uso.png" alt="Diagrama de casos de uso" width="420px"> | <img src="docs/diagrama_classes.png" alt="Diagrama de classes" width="420px"> |
+| `docs/casos_de_uso.png` | `docs/diagrama_classes.png` |
+
+---
+
+## 🔧 Instalação e Execução
+
+### Pré-requisitos
+
+* **Java JDK 25** ou superior (back-end).
+* **Node.js** LTS com npm (front-end).
+* **MongoDB** local ou uma URI do MongoDB Atlas.
+* **Maven** — o projeto inclui o wrapper `mvnw`.
+
+---
+
+### 🔑 Variáveis de Ambiente
+
+#### 1. Back-end (Spring Boot)
+
+Configure no arquivo `SGM/.env` ou como variáveis de ambiente do sistema.
+
+| Variável | Descrição | Exemplo |
+| :--- | :--- | :--- |
+| `SERVER_PORT` | Porta do back-end. | `8080` |
+| `MONGODB_URI` | String de conexão do MongoDB. | `mongodb://localhost:27017` |
+| `MONGODB_DATABASE` | Nome do banco de dados. | `sgm` |
+
+#### 2. Front-end (React, Vite)
+
+Crie `frontend/.env` com base em `frontend/.env.example`.
+
+| Variável | Descrição | Exemplo |
+| :--- | :--- | :--- |
+| `VITE_API_URL` | URL base da API do back-end. | `http://localhost:8080` |
+
+> **Obs:** variáveis do Vite precisam começar com `VITE_` para serem expostas ao bundle do front-end.
+
+---
+
+### 📦 Instalação de Dependências
+
+1. **Clone o repositório:**
+
+```bash
+git clone https://github.com/T0RR35/Sistema_Matriculas.git
+cd Sistema_Matriculas
+```
+
+2. **Front-end:**
+
+```bash
+cd frontend
+npm install
+cd ..
+```
+
+3. **Back-end:**
+
+```bash
+cd SGM
+./mvnw clean install
+cd ..
+```
+
+---
+
+### 💾 Banco de Dados (MongoDB)
+
+O projeto usa **MongoDB**. Você pode usar o Atlas (definindo `MONGODB_URI`) ou subir um MongoDB local com Docker:
+
+```bash
+docker run --name sgm-mongo -p 27017:27017 -d mongo:7
+```
+
+Se `MONGODB_URI` não for definida, o back-end usa `mongodb://localhost:27017`.
+
+> [!NOTE]
+> Os dados de demonstração são criados automaticamente pelo `DataLoader` **apenas quando o banco está vazio**. Para recarregar o seed, limpe a base.
+
+---
+
+### ⚡ Como Executar a Aplicação
+
+Execute em **dois terminais separados**.
+
+#### Terminal 1: Back-end (Spring Boot)
+
+```bash
+cd SGM
+./mvnw spring-boot:run
+```
+
+🚀 *Back-end disponível em `http://localhost:8080`.*
+
+#### Terminal 2: Front-end (React, Vite)
+
+```bash
+cd frontend
+npm run dev
+```
+
+🎨 *Front-end disponível em `http://localhost:5173`.*
+
+---
+
+## 📂 Estrutura de Pastas
+
+```
+.
+├── .github/                     # 🤖 Configurações do GitHub
+├── docs/                        # 📚 Diagramas do projeto
+│   ├── casos_de_uso.png         # 🎭 Diagrama de casos de uso
+│   └── diagrama_classes.png     # 🧬 Diagrama de classes
+├── SGM/                         # 📁 Back-end (Spring Boot)
+│   ├── .env.example             # 🧩 Exemplo de variáveis de ambiente
+│   ├── mvnw / mvnw.cmd          # ⚙️ Maven Wrapper
+│   ├── pom.xml                  # 🛠️ Build e dependências
+│   └── src/main/
+│       ├── java/com/example/SGM/
+│       │   ├── config/          # 🔧 Configurações e DataLoader
+│       │   ├── controller/      # 🎮 Endpoints REST e tratamento de erros
+│       │   ├── model/           # 🧬 Entidades do domínio
+│       │   ├── repository/      # 🗄️ Repositórios (Spring Data MongoDB)
+│       │   └── services/        # ⚙️ Regras de negócio
+│       └── resources/
+│           └── application.properties # ⚙️ Configuração da aplicação
+├── frontend/                    # 📁 Front-end (React + Vite)
+│   ├── .env.example             # 🧩 Exemplo de variáveis de ambiente
+│   ├── index.html               # 🌐 HTML base
+│   ├── package.json             # 📦 Dependências e scripts
+│   └── src/
+│       ├── assets/              # 🖼️ Recursos estáticos
+│       ├── components/          # 🧱 Layout, ícones e UI
+│       ├── pages/               # 📄 Login, aluno, professor e secretaria
+│       │   └── secretaria/      # 📄 Painéis da secretaria
+│       ├── service/             # 🔌 Cliente HTTP da API
+│       ├── types/               # 🧩 Tipos TypeScript
+│       ├── App.tsx              # 🚩 Componente raiz
+│       ├── index.css            # 🎨 Estilos globais
+│       └── main.tsx             # 🚀 Entrada da aplicação
+├── LICENSE                      # ⚖️ Licença MIT
+└── README.md                    # 📘 Documentação principal
+```
+
+---
+
+## 🎥 Demonstração
+
+> [!WARNING]
+> Ainda não há capturas de tela ou GIFs versionados. Os diagramas abaixo ajudam a entender o domínio da aplicação.
+
+| Casos de Uso | Classes |
+| :---: | :---: |
+| <img src="docs/casos_de_uso.png" alt="Casos de uso" width="360px"> | <img src="docs/diagrama_classes.png" alt="Classes" width="360px"> |
+
+### 🔑 Contas de demonstração
+
+Criadas pelo seed quando o banco está vazio. Senha padrão `123`:
 
 | Perfil | Login | Senha |
-| --- | --- | --- |
+| :--- | :--- | :--- |
 | Secretaria | `admin` | `123` |
 | Aluno | `aluno` | `123` |
 | Aluno | `helena` | `123` |
 | Professor | `prof` | `123` |
 
-> Se o banco já possuir usuários, o seed não roda novamente. Limpe a base para recarregar os dados de demonstração.
+---
 
-## Requisitos atendidos
+## 🔌 Endpoints Principais
 
-- Secretaria gera o currículo de cada semestre e mantém disciplinas, cursos, professores e alunos.
-- Curso possui nome, quantidade de créditos e é composto por disciplinas.
-- Aluno pode se matricular em até 4 disciplinas obrigatórias e 2 optativas por currículo.
-- Durante o período aberto o aluno pode matricular-se e cancelar matrículas anteriores.
-- Ao encerrar o período, disciplinas com pelo menos 3 alunos são ativadas; as demais são canceladas.
-- Cada disciplina aceita no máximo 60 alunos e as inscrições fecham quando lotar.
-- Ao finalizar, o sistema de cobrança é notificado com as disciplinas do semestre.
-- Professores consultam os alunos matriculados em cada disciplina.
-- Todos os usuários têm senha validada no login (hash BCrypt).
+| Método | Rota | Descrição |
+| :--- | :--- | :--- |
+| `POST` | `/auth/login` | Autentica com `{ "login", "senha" }`. |
+| `GET/POST/PUT/DELETE` | `/usuarios` | CRUD de usuários. |
+| `GET/POST/PUT/DELETE` | `/cursos` | CRUD de cursos. |
+| `GET/POST/PUT/DELETE` | `/disciplinas` | CRUD de disciplinas. |
+| `GET/POST/PUT/DELETE` | `/curriculos` | CRUD de currículos. |
+| `POST` | `/curriculos/{id}/abrir-periodo` | Abre o período de matrículas. |
+| `POST` | `/curriculos/{id}/fechar-periodo` | Fecha o período de matrículas. |
+| `POST` | `/curriculos/{id}/encerrar-e-checar` | Encerra e ativa/cancela disciplinas (≥ 3 ativa, < 3 inativa). |
+| `POST` | `/matriculas` | Cria matrícula `{ alunoId, disciplinaId, curriculoId, obrigatoria }`. |
+| `DELETE` | `/matriculas/{id}?curriculoId=...` | Cancela matrícula. |
+| `GET` | `/matriculas/aluno/{alunoId}` | Matrículas de um aluno. |
+| `GET` | `/matriculas/disciplina/{disciplinaId}` | Matrículas de uma disciplina. |
+| `GET` | `/matriculas/curriculo/{curriculoId}` | Matrículas de um currículo. |
+| `POST` | `/matriculas/finalizar` | Notifica o sistema de cobrança `{ alunoId, curriculoId }`. |
 
-## Endpoints principais (resumo)
+---
 
-- `POST /auth/login` body: `{ "login": "...", "senha": "..." }`
-- `GET/POST/PUT/DELETE /usuarios`
-- `GET/POST/PUT/DELETE /cursos`
-- `GET/POST/PUT/DELETE /disciplinas`
-- `GET/POST/PUT/DELETE /curriculos`
-- `POST /curriculos/{id}/abrir-periodo`
-- `POST /curriculos/{id}/fechar-periodo`
-- `POST /curriculos/{id}/encerrar-e-checar` (fecha periodo e ativa/cancela disciplinas: >=3 ativa, <3 inativa)
-- `POST /matriculas` body: `{ "alunoId":"...", "disciplinaId":"...", "curriculoId":"...", "obrigatoria": true }`
-- `DELETE /matriculas/{id}?curriculoId=...`
-- `GET /matriculas/aluno/{alunoId}`
-- `GET /matriculas/disciplina/{disciplinaId}`
-- `POST /matriculas/finalizar` body: `{ "alunoId":"...", "curriculoId":"..." }` (simula notificacao ao sistema de cobrancas via log)
+## 🧪 Testes
 
-## Regras implementadas (simples)
+No momento o projeto **não possui suíte de testes automatizados**. As verificações possíveis são:
 
-- Aluno pode ter ate 4 matriculas obrigatorias e 2 optativas por curriculo (durante periodo aberto).
-- Disciplina nao permite mais de 60 matriculas.
-- Ao encerrar periodo (`/curriculos/{id}/encerrar-e-checar`), disciplinas com >= 3 matriculas ficam ativas; caso contrario, inativas.
-- Login valida senha com hash (BCrypt).
+```bash
+# Verificação de tipos e build do front-end
+cd frontend
+npm run build
 
-## Observacoes
+# Compilação do back-end
+cd SGM
+./mvnw -DskipTests compile
+```
 
-- Este codigo foi feito de forma simples para atender o enunciado. Pode ser melhorado (validacoes, seguranca, DTOs, tratamento de erros, etc.).
-- Configure o MongoDB Atlas no `MONGODB_URI`.
+---
 
-## Autores
+## 🔗 Documentações utilizadas
 
-- Rafael Ferreira Torres Modesto
+* 📖 **React:** [Documentação Oficial](https://react.dev/)
+* 📖 **Vite:** [Guia de Configuração](https://vite.dev/)
+* 📖 **TypeScript:** [Documentação Oficial](https://www.typescriptlang.org/docs/)
+* 📖 **Spring Boot:** [Documentação Oficial](https://docs.spring.io/spring-boot/)
+* 📖 **MongoDB:** [Documentação Oficial](https://www.mongodb.com/docs/)
+* 📖 **Conventional Commits:** [Padrão de Mensagens](https://www.conventionalcommits.org/en/v1.0.0/)
+
+---
+
+## 👥 Autores
+
+| 👤 Nome | :octocat: GitHub | 📤 Gmail |
+|---------|-----------------|-----------|
+| Rafael Ferreira Torres Modesto | <div align="center"><a href="https://github.com/T0RR35">T0RR35</a></div> | <div align="center"><a href="mailto:rafaelmodestoft@gmail.com">rafaelmodestoft@gmail.com</a></div> |
+
+---
+
+## 🤝 Contribuição
+
+1. Faça um `fork` do projeto.
+2. Crie uma branch para sua feature (`git checkout -b feature/minha-feature`).
+3. Commit suas mudanças (`git commit -m 'feat: adiciona nova funcionalidade'`) usando [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
+4. Faça o `push` para a branch (`git push origin feature/minha-feature`).
+5. Abra um **Pull Request**.
+
+---
+
+## 📄 Licença
+
+Este projeto é distribuído sob a **Licença MIT**. Consulte o arquivo [`LICENSE`](./LICENSE) para mais detalhes.
+
+Copyright (c) 2026 Rafael Torres.
