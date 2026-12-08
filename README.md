@@ -16,8 +16,22 @@ Funcional. Back-end REST e front-end React cobrindo os fluxos de secretaria, alu
 
 - `SGM/` : back-end (Spring Boot, Maven)
 - `frontend/` : front-end (Vite + React + TS)
+- `docs/` : diagramas do projeto (casos de uso e classes)
 - `.env.example` : modelo de variaveis de ambiente (back-end)
 - `frontend/.env.example` : modelo para o front-end
+
+## Documentação
+
+- Diagrama de casos de uso: [`docs/casos_de_uso.png`](docs/casos_de_uso.png)
+- Diagrama de classes: [`docs/diagrama_classes.png`](docs/diagrama_classes.png)
+
+### Casos de uso
+
+![Diagrama de casos de uso](docs/casos_de_uso.png)
+
+### Diagrama de classes
+
+![Diagrama de classes](docs/diagrama_classes.png)
 
 ## Configuracao (Back-end)
 
