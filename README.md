@@ -4,7 +4,7 @@ Sistema web para informatizar o processo de matriculas (back-end em Spring Boot 
 
 ## Status
 
-Em desenvolvimento. Back-end inicial implementado (API REST). Front-end ainda basico.
+Em desenvolvimento. Back-end inicial implementado (API REST). Front-end inicial com telas simples (login, aluno, professor, secretaria).
 
 ## Tecnologias
 
@@ -15,8 +15,9 @@ Em desenvolvimento. Back-end inicial implementado (API REST). Front-end ainda ba
 ## Estrutura do repositorio
 
 - `SGM/` : back-end (Spring Boot, Maven)
-- `frontend/` : front-end (Vite)
-- `.env.example` : modelo de variaveis de ambiente
+- `frontend/` : front-end (Vite + React + TS)
+- `.env.example` : modelo de variaveis de ambiente (back-end)
+- `frontend/.env.example` : modelo para o front-end
 
 ## Configuracao (Back-end)
 
@@ -24,22 +25,30 @@ Em desenvolvimento. Back-end inicial implementado (API REST). Front-end ainda ba
    ```bash
    cd SGM
    ```
-
-2. Crie um arquivo `.env` (ou configure variaveis de ambiente) baseado em `.env.example` na raiz do repo:
+2. Configure variaveis de ambiente (veja `.env.example` na raiz):
    - `SERVER_PORT` (ex: 8080)
    - `MONGODB_URI` (string do MongoDB Atlas)
    - `MONGODB_DATABASE` (ex: sgm)
-
-   Exemplo (PowerShell):
-   ```powershell
-   $env:SERVER_PORT="8080"
-   $env:MONGODB_URI="mongodb+srv://USER:SENHA@CLUSTER.mongodb.net/?retryWrites=true&w=majority"
-   $env:MONGODB_DATABASE="sgm"
-   ```
-
-3. Rode o back-end:
+3. Rode:
    ```bash
    mvn spring-boot:run
+   ```
+
+## Configuracao (Front-end)
+
+1. Entre na pasta do front-end:
+   ```bash
+   cd frontend
+   ```
+2. Instale dependencias:
+   ```bash
+   npm install
+   ```
+3. (Opcional) Crie `.env` baseado em `frontend/.env.example`:
+   - `VITE_API_URL=http://localhost:8080`
+4. Rode:
+   ```bash
+   npm run dev
    ```
 
 ## Endpoints principais (resumo)
