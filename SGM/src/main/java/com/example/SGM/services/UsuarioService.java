@@ -17,9 +17,19 @@ public class UsuarioService {
     }
 
     public Usuario criar(Usuario u) {
-        if (u.getSenha() != null) {
-            u.setSenha(passwordEncoder.encode(u.getSenha()));
+        if (u.getNome() == null || u.getNome().isBlank()) {
+            throw new IllegalArgumentException("Informe o nome do usuário.");
         }
+        if (u.getLogin() == null || u.getLogin().isBlank()) {
+            throw new IllegalArgumentException("Informe o login do usuário.");
+        }
+        if (u.getSenha() == null || u.getSenha().isBlank()) {
+            throw new IllegalArgumentException("Informe a senha do usuário.");
+        }
+        if (usuarioRepository.findByLogin(u.getLogin()).isPresent()) {
+            throw new IllegalArgumentException("Já existe um usuário com este login.");
+        }
+        u.setSenha(passwordEncoder.encode(u.getSenha()));
         return usuarioRepository.save(u);
     }
 
@@ -37,7 +47,12 @@ public class UsuarioService {
             return null;
         }
         if (dados.getNome() != null) u.setNome(dados.getNome());
-        if (dados.getLogin() != null) u.setLogin(dados.getLogin());
+        if (dados.getLogin() != null && !dados.getLogin().equals(u.getLogin())) {
+            if (usuarioRepository.findByLogin(dados.getLogin()).isPresent()) {
+                throw new IllegalArgumentException("Já existe um usuário com este login.");
+            }
+            u.setLogin(dados.getLogin());
+        }
         if (dados.getSenha() != null && !dados.getSenha().isEmpty()) u.setSenha(passwordEncoder.encode(dados.getSenha()));
         if (dados.getTipo() != null) u.setTipo(dados.getTipo());
         if (dados.getRa() != null) u.setRa(dados.getRa());

@@ -27,40 +27,40 @@ public class MatriculaService {
     }
 
     public Matricula matricular(String alunoId, String disciplinaId, String curriculoId, boolean obrigatoria) {
-        Curriculo curriculo = curriculoRepository.findById(curriculoId).orElse(null);
-        if (curriculo == null) {
-            return null;
+        if (alunoId == null || alunoId.isBlank() || disciplinaId == null || disciplinaId.isBlank()
+                || curriculoId == null || curriculoId.isBlank()) {
+            throw new IllegalArgumentException("Informe o aluno, a disciplina e o currículo.");
         }
+        Curriculo curriculo = curriculoRepository.findById(curriculoId)
+                .orElseThrow(() -> new IllegalArgumentException("Currículo não encontrado."));
         if (!curriculo.isPeriodoMatriculaAberto()) {
-            return null;
+            throw new IllegalArgumentException("O período de matrículas está fechado para este currículo.");
         }
-        Disciplina disc = disciplinaRepository.findById(disciplinaId).orElse(null);
-        if (disc == null) {
-            return null;
-        }
+        Disciplina disc = disciplinaRepository.findById(disciplinaId)
+                .orElseThrow(() -> new IllegalArgumentException("Disciplina não encontrada."));
         if (!curriculo.getDisciplinaIds().contains(disciplinaId)) {
-            return null;
+            throw new IllegalArgumentException("Esta disciplina não faz parte do currículo selecionado.");
         }
 
         long countDisc = matriculaRepository.countByDisciplinaIdAndCurriculoId(disciplinaId, curriculoId);
         if (countDisc >= MAX_ALUNOS_POR_DISCIPLINA) {
-            return null;
+            throw new IllegalArgumentException("A disciplina já atingiu o limite de 60 alunos matriculados.");
         }
 
         long countObrig = matriculaRepository.countByAlunoIdAndCurriculoIdAndObrigatoria(alunoId, curriculoId, true);
         long countOpt = matriculaRepository.countByAlunoIdAndCurriculoIdAndObrigatoria(alunoId, curriculoId, false);
         if (obrigatoria && countObrig >= MAX_OBRIGATORIAS) {
-            return null;
+            throw new IllegalArgumentException("Limite de 4 disciplinas obrigatórias atingido neste semestre.");
         }
         if (!obrigatoria && countOpt >= MAX_OPTATIVAS) {
-            return null;
+            throw new IllegalArgumentException("Limite de 2 disciplinas optativas atingido neste semestre.");
         }
 
         boolean jaMatriculado = matriculaRepository.findByAlunoIdAndCurriculoId(alunoId, curriculoId)
                 .stream()
                 .anyMatch(m -> m.getDisciplinaId().equals(disciplinaId));
         if (jaMatriculado) {
-            return null;
+            throw new IllegalArgumentException("O aluno já está matriculado nesta disciplina.");
         }
 
         Matricula mat = new Matricula();
@@ -76,20 +76,23 @@ public class MatriculaService {
         return saved;
     }
 
-    public boolean cancelar(String matriculaId, String curriculoId) {
-        Curriculo curriculo = curriculoRepository.findById(curriculoId).orElse(null);
-        if (curriculo == null) return false;
-        if (!curriculo.isPeriodoMatriculaAberto()) return false;
-        Matricula m = matriculaRepository.findById(matriculaId).orElse(null);
-        if (m == null) return false;
-        if (m.getCurriculoId() != null && !m.getCurriculoId().equals(curriculoId)) return false;
+    public void cancelar(String matriculaId, String curriculoId) {
+        Curriculo curriculo = curriculoRepository.findById(curriculoId)
+                .orElseThrow(() -> new IllegalArgumentException("Currículo não encontrado."));
+        if (!curriculo.isPeriodoMatriculaAberto()) {
+            throw new IllegalArgumentException("O período de matrículas está fechado; não é possível cancelar.");
+        }
+        Matricula m = matriculaRepository.findById(matriculaId)
+                .orElseThrow(() -> new IllegalArgumentException("Matrícula não encontrada."));
+        if (m.getCurriculoId() != null && !m.getCurriculoId().equals(curriculoId)) {
+            throw new IllegalArgumentException("Esta matrícula pertence a outro currículo.");
+        }
         Disciplina disc = disciplinaRepository.findById(m.getDisciplinaId()).orElse(null);
         if (disc != null) {
             disc.getMatriculaIds().remove(matriculaId);
             disciplinaRepository.save(disc);
         }
         matriculaRepository.deleteById(matriculaId);
-        return true;
     }
 
     public List<Matricula> listarPorAluno(String alunoId) {
@@ -113,6 +116,9 @@ public class MatriculaService {
 
     public String finalizarMatriculasAluno(String alunoId, String curriculoId) {
         List<Matricula> mats = matriculaRepository.findByAlunoIdAndCurriculoId(alunoId, curriculoId);
+        if (mats.isEmpty()) {
+            throw new IllegalArgumentException("Nenhuma matrícula encontrada para envio ao sistema de cobranças.");
+        }
         StringBuilder sb = new StringBuilder();
         sb.append("NOTIFICAR COBRANCA: aluno=").append(alunoId).append(" disciplinas=[");
         boolean first = true;
