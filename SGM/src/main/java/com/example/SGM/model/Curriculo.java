@@ -8,21 +8,14 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 @Document(collection = "curriculos")
 public class Curriculo {
-
     @Id
     private String id;
-
     private String semestre;
-
     private String secretariaId;
-
     private List<String> disciplinaIds = new ArrayList<>();
+    private boolean periodoMatriculaAberto = false;
 
     public Curriculo() {
-    }
-
-    public Curriculo(String semestre) {
-        this.semestre = semestre;
     }
 
     public String getId() {
@@ -55,5 +48,13 @@ public class Curriculo {
 
     public void setDisciplinaIds(List<String> disciplinaIds) {
         this.disciplinaIds = disciplinaIds != null ? disciplinaIds : new ArrayList<>();
+    }
+
+    public boolean isPeriodoMatriculaAberto() {
+        return periodoMatriculaAberto;
+    }
+
+    public void setPeriodoMatriculaAberto(boolean periodoMatriculaAberto) {
+        this.periodoMatriculaAberto = periodoMatriculaAberto;
     }
 }
