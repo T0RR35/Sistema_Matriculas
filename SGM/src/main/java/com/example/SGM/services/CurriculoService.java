@@ -3,14 +3,18 @@ package com.example.SGM.services;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import com.example.SGM.model.Curriculo;
+import com.example.SGM.model.Disciplina;
 import com.example.SGM.repository.CurriculoRepository;
+import com.example.SGM.repository.DisciplinaRepository;
 
 @Service
 public class CurriculoService {
     private final CurriculoRepository curriculoRepository;
+    private final DisciplinaRepository disciplinaRepository;
 
-    public CurriculoService(CurriculoRepository curriculoRepository) {
+    public CurriculoService(CurriculoRepository curriculoRepository, DisciplinaRepository disciplinaRepository) {
         this.curriculoRepository = curriculoRepository;
+        this.disciplinaRepository = disciplinaRepository;
     }
 
     public Curriculo criar(Curriculo c) {
@@ -49,6 +53,24 @@ public class CurriculoService {
         if (c == null) return null;
         c.setPeriodoMatriculaAberto(false);
         return curriculoRepository.save(c);
+    }
+
+    public void fecharPeriodoEChecarDisciplinas(String curriculoId) {
+        Curriculo curriculo = curriculoRepository.findById(curriculoId).orElse(null);
+        if (curriculo == null) return;
+        curriculo.setPeriodoMatriculaAberto(false);
+        curriculoRepository.save(curriculo);
+        for (String discId : curriculo.getDisciplinaIds()) {
+            Disciplina d = disciplinaRepository.findById(discId).orElse(null);
+            if (d == null) continue;
+            int qtd = d.getMatriculaIds().size();
+            if (qtd >= 3) {
+                d.setAtiva(true);
+            } else {
+                d.setAtiva(false);
+            }
+            disciplinaRepository.save(d);
+        }
     }
 
     public void deletar(String id) {
