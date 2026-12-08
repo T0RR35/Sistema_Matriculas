@@ -12,6 +12,10 @@ import com.example.SGM.repository.MatriculaRepository;
 
 @Service
 public class MatriculaService {
+    private static final int MAX_ALUNOS_POR_DISCIPLINA = 60;
+    private static final int MAX_OBRIGATORIAS = 4;
+    private static final int MAX_OPTATIVAS = 2;
+
     private final MatriculaRepository matriculaRepository;
     private final DisciplinaRepository disciplinaRepository;
     private final CurriculoRepository curriculoRepository;
@@ -37,40 +41,32 @@ public class MatriculaService {
         if (!curriculo.getDisciplinaIds().contains(disciplinaId)) {
             return null;
         }
-        List<Matricula> todas = matriculaRepository.findAll();
-        int countDisc = 0;
-        for (Matricula m : todas) {
-            if (m.getDisciplinaId().equals(disciplinaId)) {
-                countDisc++;
-            }
-        }
-        if (countDisc >= 60) {
+
+        long countDisc = matriculaRepository.countByDisciplinaIdAndCurriculoId(disciplinaId, curriculoId);
+        if (countDisc >= MAX_ALUNOS_POR_DISCIPLINA) {
             return null;
         }
-        int countObrig = 0;
-        int countOpt = 0;
-        for (Matricula m : todas) {
-            if (m.getAlunoId().equals(alunoId)) {
-                if (curriculo.getDisciplinaIds().contains(m.getDisciplinaId())) {
-                    if (m.isObrigatoria()) countObrig++;
-                    else countOpt++;
-                }
-            }
-        }
-        if (obrigatoria && countObrig >= 4) {
+
+        long countObrig = matriculaRepository.countByAlunoIdAndCurriculoIdAndObrigatoria(alunoId, curriculoId, true);
+        long countOpt = matriculaRepository.countByAlunoIdAndCurriculoIdAndObrigatoria(alunoId, curriculoId, false);
+        if (obrigatoria && countObrig >= MAX_OBRIGATORIAS) {
             return null;
         }
-        if (!obrigatoria && countOpt >= 2) {
+        if (!obrigatoria && countOpt >= MAX_OPTATIVAS) {
             return null;
         }
-        for (Matricula m : todas) {
-            if (m.getAlunoId().equals(alunoId) && m.getDisciplinaId().equals(disciplinaId)) {
-                return null;
-            }
+
+        boolean jaMatriculado = matriculaRepository.findByAlunoIdAndCurriculoId(alunoId, curriculoId)
+                .stream()
+                .anyMatch(m -> m.getDisciplinaId().equals(disciplinaId));
+        if (jaMatriculado) {
+            return null;
         }
+
         Matricula mat = new Matricula();
         mat.setAlunoId(alunoId);
         mat.setDisciplinaId(disciplinaId);
+        mat.setCurriculoId(curriculoId);
         mat.setObrigatoria(obrigatoria);
         mat.setData(LocalDateTime.now());
         mat.setSituacao("ATIVA");
@@ -86,6 +82,7 @@ public class MatriculaService {
         if (!curriculo.isPeriodoMatriculaAberto()) return false;
         Matricula m = matriculaRepository.findById(matriculaId).orElse(null);
         if (m == null) return false;
+        if (m.getCurriculoId() != null && !m.getCurriculoId().equals(curriculoId)) return false;
         Disciplina disc = disciplinaRepository.findById(m.getDisciplinaId()).orElse(null);
         if (disc != null) {
             disc.getMatriculaIds().remove(matriculaId);
@@ -99,44 +96,33 @@ public class MatriculaService {
         return matriculaRepository.findByAlunoId(alunoId);
     }
 
+    public List<Matricula> listarPorAluno(String alunoId, String curriculoId) {
+        if (curriculoId == null || curriculoId.isBlank()) {
+            return listarPorAluno(alunoId);
+        }
+        return matriculaRepository.findByAlunoIdAndCurriculoId(alunoId, curriculoId);
+    }
+
+    public List<Matricula> listarPorCurriculo(String curriculoId) {
+        return matriculaRepository.findByCurriculoId(curriculoId);
+    }
+
     public List<Matricula> listarPorDisciplina(String disciplinaId) {
         return matriculaRepository.findByDisciplinaId(disciplinaId);
     }
 
-    public void finalizarMatriculasAluno(String alunoId, String curriculoId) {
-        List<Matricula> mats = matriculaRepository.findByAlunoId(alunoId);
+    public String finalizarMatriculasAluno(String alunoId, String curriculoId) {
+        List<Matricula> mats = matriculaRepository.findByAlunoIdAndCurriculoId(alunoId, curriculoId);
         StringBuilder sb = new StringBuilder();
         sb.append("NOTIFICAR COBRANCA: aluno=").append(alunoId).append(" disciplinas=[");
         boolean first = true;
         for (Matricula m : mats) {
-            if (curriculoRepository.findById(curriculoId).isPresent()) {
-                Curriculo c = curriculoRepository.findById(curriculoId).get();
-                if (c.getDisciplinaIds().contains(m.getDisciplinaId())) {
-                    if (!first) sb.append(",");
-                    sb.append(m.getDisciplinaId());
-                    first = false;
-                }
-            }
+            if (!first) sb.append(",");
+            sb.append(m.getDisciplinaId());
+            first = false;
         }
         sb.append("]");
         System.out.println(sb.toString());
-    }
-
-    public void fecharPeriodoEChecarDisciplinas(String curriculoId) {
-        Curriculo curriculo = curriculoRepository.findById(curriculoId).orElse(null);
-        if (curriculo == null) return;
-        curriculo.setPeriodoMatriculaAberto(false);
-        curriculoRepository.save(curriculo);
-        for (String discId : curriculo.getDisciplinaIds()) {
-            Disciplina d = disciplinaRepository.findById(discId).orElse(null);
-            if (d == null) continue;
-            int qtd = d.getMatriculaIds().size();
-            if (qtd >= 3) {
-                d.setAtiva(true);
-            } else {
-                d.setAtiva(false);
-            }
-            disciplinaRepository.save(d);
-        }
+        return "Sistema de cobranças notificado para " + mats.size() + " disciplina(s).";
     }
 }

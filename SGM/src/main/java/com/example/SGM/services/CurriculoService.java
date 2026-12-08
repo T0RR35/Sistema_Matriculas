@@ -6,15 +6,18 @@ import com.example.SGM.model.Curriculo;
 import com.example.SGM.model.Disciplina;
 import com.example.SGM.repository.CurriculoRepository;
 import com.example.SGM.repository.DisciplinaRepository;
+import com.example.SGM.repository.MatriculaRepository;
 
 @Service
 public class CurriculoService {
     private final CurriculoRepository curriculoRepository;
     private final DisciplinaRepository disciplinaRepository;
+    private final MatriculaRepository matriculaRepository;
 
-    public CurriculoService(CurriculoRepository curriculoRepository, DisciplinaRepository disciplinaRepository) {
+    public CurriculoService(CurriculoRepository curriculoRepository, DisciplinaRepository disciplinaRepository, MatriculaRepository matriculaRepository) {
         this.curriculoRepository = curriculoRepository;
         this.disciplinaRepository = disciplinaRepository;
+        this.matriculaRepository = matriculaRepository;
     }
 
     public Curriculo criar(Curriculo c) {
@@ -63,7 +66,7 @@ public class CurriculoService {
         for (String discId : curriculo.getDisciplinaIds()) {
             Disciplina d = disciplinaRepository.findById(discId).orElse(null);
             if (d == null) continue;
-            int qtd = d.getMatriculaIds().size();
+            long qtd = matriculaRepository.countByDisciplinaIdAndCurriculoId(discId, curriculoId);
             if (qtd >= 3) {
                 d.setAtiva(true);
             } else {

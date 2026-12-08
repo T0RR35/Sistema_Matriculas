@@ -34,8 +34,14 @@ public class MatriculaController {
     }
 
     @GetMapping("/aluno/{alunoId}")
-    public List<Matricula> listarPorAluno(@PathVariable String alunoId) {
-        return matriculaService.listarPorAluno(alunoId);
+    public List<Matricula> listarPorAluno(@PathVariable String alunoId,
+            @RequestParam(required = false) String curriculoId) {
+        return matriculaService.listarPorAluno(alunoId, curriculoId);
+    }
+
+    @GetMapping("/curriculo/{curriculoId}")
+    public List<Matricula> listarPorCurriculo(@PathVariable String curriculoId) {
+        return matriculaService.listarPorCurriculo(curriculoId);
     }
 
     @GetMapping("/disciplina/{disciplinaId}")
@@ -44,9 +50,9 @@ public class MatriculaController {
     }
 
     @PostMapping("/finalizar")
-    public void finalizar(@RequestBody Map<String, String> body) {
+    public String finalizar(@RequestBody Map<String, String> body) {
         String alunoId = body.get("alunoId");
         String curriculoId = body.get("curriculoId");
-        matriculaService.finalizarMatriculasAluno(alunoId, curriculoId);
+        return matriculaService.finalizarMatriculasAluno(alunoId, curriculoId);
     }
 }

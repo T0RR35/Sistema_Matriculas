@@ -21,12 +21,15 @@ public class Matricula {
 
     private String disciplinaId;
 
+    private String curriculoId;
+
     public Matricula() {
     }
 
-    public Matricula(String alunoId, String disciplinaId, boolean obrigatoria, LocalDateTime data, String situacao) {
+    public Matricula(String alunoId, String disciplinaId, String curriculoId, boolean obrigatoria, LocalDateTime data, String situacao) {
         this.alunoId = alunoId;
         this.disciplinaId = disciplinaId;
+        this.curriculoId = curriculoId;
         this.obrigatoria = obrigatoria;
         this.data = data;
         this.situacao = situacao;
@@ -78,5 +81,13 @@ public class Matricula {
 
     public void setDisciplinaId(String disciplinaId) {
         this.disciplinaId = disciplinaId;
+    }
+
+    public String getCurriculoId() {
+        return curriculoId;
+    }
+
+    public void setCurriculoId(String curriculoId) {
+        this.curriculoId = curriculoId;
     }
 }
