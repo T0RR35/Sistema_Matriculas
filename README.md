@@ -47,6 +47,7 @@
 - [Links Úteis](#-links-úteis)
 - [Sobre o Projeto](#-sobre-o-projeto)
 - [Funcionalidades Principais](#-funcionalidades-principais)
+- [Histórias de Usuário](#-histórias-de-usuário)
 - [Tecnologias Utilizadas](#-tecnologias-utilizadas)
 - [Arquitetura](#-arquitetura)
   - [Diagramas](#diagramas)
@@ -104,6 +105,45 @@ O SGM nasceu da necessidade de organizar o processo de matrícula de uma univers
 - 👥 **Controle de vagas:** limite de 60 alunos por disciplina.
 - 💳 **Notificação de cobrança:** ao finalizar, o sistema de cobrança é notificado com as disciplinas do semestre.
 - 👨‍🏫 **Área do professor:** consulta dos alunos matriculados em cada disciplina.
+
+---
+
+## 📖 Histórias de Usuário
+
+### 👤 Secretaria
+
+| ID | História de Usuário | Critérios de aceite |
+| :-- | :-- | :-- |
+| **US-01** | Como **secretária**, quero **cadastrar e manter usuários** (alunos, professores e acessos da secretaria) para que cada perfil tenha acesso ao sistema. | Aluno possui nome, RA e login; professor possui nome, departamento e login; todo usuário tem senha armazenada com hash. |
+| **US-02** | Como **secretária**, quero **cadastrar cursos** com nome e quantidade de créditos para organizar a oferta acadêmica. | Curso exige nome e créditos e pode ser vinculado a disciplinas. |
+| **US-03** | Como **secretária**, quero **cadastrar disciplinas** vinculadas a um curso e a um professor para montar o currículo de cada semestre. | Disciplina possui código, nome, créditos, curso e professor responsável. |
+| **US-04** | Como **secretária**, quero **gerar o currículo de um semestre** selecionando as disciplinas ofertadas para definir o que será aberto à matrícula. | Currículo é único por semestre e contém as disciplinas selecionadas. |
+| **US-05** | Como **secretária**, quero **abrir e fechar o período de matrículas** para controlar quando os alunos podem se matricular ou cancelar. | Aluno só consegue matricular/cancelar com o período aberto. |
+| **US-06** | Como **secretária**, quero **encerrar o período e checar as disciplinas** para ativar as que atingiram o mínimo de alunos e cancelar as demais. | Disciplina com **≥ 3** matriculados fica ativa; com **< 3** é cancelada. |
+
+### 🎓 Aluno
+
+| ID | História de Usuário | Critérios de aceite |
+| :-- | :-- | :-- |
+| **US-07** | Como **aluno**, quero **entrar com login e senha** para acessar minha área de matrícula com segurança. | Login válido retorna o usuário; senha incorreta é recusada (HTTP 401). |
+| **US-08** | Como **aluno**, quero **visualizar as disciplinas ofertadas no semestre** para escolher o que cursar. | Lista mostra código, nome, créditos, professor e vagas. |
+| **US-09** | Como **aluno**, quero **me matricular em até 4 disciplinas obrigatórias e 2 optativas** para montar minha grade. | O sistema bloqueia a matrícula ao ultrapassar 4 obrigatórias ou 2 optativas no currículo. |
+| **US-10** | Como **aluno**, quero **cancelar uma matrícula anterior** enquanto o período estiver aberto para corrigir minha escolha. | Cancelamento só é permitido com o período aberto. |
+| **US-11** | Como **aluno**, quero **ser impedido de entrar em disciplina lotada** para respeitar o limite de vagas. | Cada disciplina aceita no máximo **60** alunos; ao lotar, novas inscrições são bloqueadas. |
+| **US-12** | Como **aluno**, quero **finalizar minha matrícula e notificar a cobrança** para que as disciplinas do semestre sejam cobradas. | Ao finalizar, o sistema de cobrança é notificado com as disciplinas do aluno no currículo. |
+
+### 👨‍🏫 Professor
+
+| ID | História de Usuário | Critérios de aceite |
+| :-- | :-- | :-- |
+| **US-13** | Como **professor**, quero **entrar com login e senha** para acessar minhas disciplinas. | Login válido retorna o usuário; senha incorreta é recusada (HTTP 401). |
+| **US-14** | Como **professor**, quero **ver os alunos matriculados em cada disciplina** para acompanhar minhas turmas. | Lista mostra nome, RA/login e tipo de matrícula (obrigatória/optativa) por disciplina. |
+
+### 💳 Sistema de Cobrança
+
+| ID | História de Usuário | Critérios de aceite |
+| :-- | :-- | :-- |
+| **US-15** | Como **sistema de cobrança**, quero **receber a notificação das matrículas finalizadas** para gerar a cobrança do semestre. | A finalização envia as disciplinas do aluno no currículo para o sistema de cobrança. |
 
 ---
 
