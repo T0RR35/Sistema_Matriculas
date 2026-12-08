@@ -1,62 +1,149 @@
 import { useEffect, useState } from "react"
-import { listarUsuarios, criarUsuario, listarCursos, criarCurso, listarDisciplinas, criarDisciplina, listarCurriculos, criarCurriculo, abrirPeriodoCurriculo, fecharPeriodoCurriculo, encerrarEChecarCurriculo } from "../service/api"
+import {
+  ApiError,
+  listarCursos,
+  listarCurriculos,
+  listarDisciplinas,
+  listarMatriculasPorCurriculo,
+  listarUsuarios,
+} from "../service/api"
+import type { Curriculo, Matricula, Usuario } from "../types"
+import { Layout } from "../components/Layout"
+import type { NavItem } from "../components/Layout"
+import { Icon } from "../components/Icons"
+import { Alert, PageHeader, roleLabel } from "../components/Ui"
+import { Overview } from "./secretaria/Overview"
+import { UsuariosPanel } from "./secretaria/UsuariosPanel"
+import { CursosPanel } from "./secretaria/CursosPanel"
+import { DisciplinasPanel } from "./secretaria/DisciplinasPanel"
+import { CurriculosPanel } from "./secretaria/CurriculosPanel"
+import type { DadosSecretaria } from "./secretaria/types"
 
-export default function Secretaria({ user }: { user: any }) {
-  const [usuarios, setUsuarios] = useState<any[]>([])
-  const [cursos, setCursos] = useState<any[]>([])
-  const [disciplinas, setDisciplinas] = useState<any[]>([])
-  const [curriculos, setCurriculos] = useState<any[]>([])
-  const [msg, setMsg] = useState("")
+type Props = {
+  user: Usuario
+  onLogout: () => void
+}
 
-  const [nomeUser, setNomeUser] = useState("")
-  const [loginUser, setLoginUser] = useState("")
-  const [senhaUser, setSenhaUser] = useState("")
-  const [tipoUser, setTipoUser] = useState("ALUNO")
+const navItems: NavItem[] = [
+  { key: "visao", label: "Visão geral", icon: "grid" },
+  { key: "usuarios", label: "Usuários", icon: "users" },
+  { key: "cursos", label: "Cursos", icon: "layers" },
+  { key: "disciplinas", label: "Disciplinas", icon: "book" },
+  { key: "curriculos", label: "Currículos", icon: "calendar" },
+]
+
+const dadosIniciais: DadosSecretaria = {
+  usuarios: [],
+  cursos: [],
+  disciplinas: [],
+  curriculos: [],
+  matriculasPorCurriculo: {},
+}
+
+const titulos: Record<string, { titulo: string; subtitulo: string }> = {
+  visao: {
+    titulo: "Visão geral",
+    subtitulo: "Acompanhe usuários, cursos, disciplinas e o andamento das matrículas.",
+  },
+  usuarios: {
+    titulo: "Usuários",
+    subtitulo: "Cadastre alunos, professores e acessos da secretaria.",
+  },
+  cursos: {
+    titulo: "Cursos",
+    subtitulo: "Mantenha os cursos e a carga de créditos de cada um.",
+  },
+  disciplinas: {
+    titulo: "Disciplinas",
+    subtitulo: "Vincule disciplinas aos cursos e defina os professores responsáveis.",
+  },
+  curriculos: {
+    titulo: "Currículos",
+    subtitulo: "Gere o currículo de cada semestre e controle o período de matrículas.",
+  },
+}
+
+export default function Secretaria({ user, onLogout }: Props) {
+  const [secao, setSecao] = useState("visao")
+  const [dados, setDados] = useState<DadosSecretaria>(dadosIniciais)
+  const [carregando, setCarregando] = useState(true)
+  const [erro, setErro] = useState("")
+
+  async function recarregar() {
+    setCarregando(true)
+    try {
+      const [usuarios, cursos, disciplinas, curriculos] = await Promise.all([
+        listarUsuarios(),
+        listarCursos(),
+        listarDisciplinas(),
+        listarCurriculos(),
+      ])
+
+      const entradas = await Promise.all(
+        curriculos.map(async (curriculo: Curriculo) => {
+          const matriculas = await listarMatriculasPorCurriculo(curriculo.id)
+          return [curriculo.id, matriculas] as const
+        }),
+      )
+
+      setDados({
+        usuarios,
+        cursos,
+        disciplinas,
+        curriculos,
+        matriculasPorCurriculo: Object.fromEntries(entradas) as Record<string, Matricula[]>,
+      })
+      setErro("")
+    } catch (error) {
+      setErro(error instanceof ApiError ? error.message : "Erro ao carregar os dados.")
+    } finally {
+      setCarregando(false)
+    }
+  }
 
   useEffect(() => {
-    carregar()
+    void recarregar()
   }, [])
 
-  async function carregar() {
-    setUsuarios(await listarUsuarios())
-    setCursos(await listarCursos())
-    setDisciplinas(await listarDisciplinas())
-    setCurriculos(await listarCurriculos())
-  }
-
-  async function addUsuario() {
-    await criarUsuario({ nome: nomeUser, login: loginUser, senha: senhaUser, tipo: tipoUser })
-    setMsg("Usuario criado")
-    carregar()
-  }
+  const info = titulos[secao] ?? titulos.visao
 
   return (
-    <div style={{ padding: 20 }}>
-      <h2>Secretaria: {user?.nome}</h2>
-      <div>
-        <h3>Criar Usuario</h3>
-        <input placeholder="nome" value={nomeUser} onChange={(e) => setNomeUser(e.target.value)} />
-        <input placeholder="login" value={loginUser} onChange={(e) => setLoginUser(e.target.value)} />
-        <input placeholder="senha" value={senhaUser} onChange={(e) => setSenhaUser(e.target.value)} />
-        <select value={tipoUser} onChange={(e) => setTipoUser(e.target.value)}>
-          <option value="ALUNO">ALUNO</option>
-          <option value="PROFESSOR">PROFESSOR</option>
-          <option value="SECRETARIA">SECRETARIA</option>
-        </select>
-        <button onClick={addUsuario}>Criar</button>
-      </div>
-      <div>
-        <h3>Curriculos</h3>
-        {curriculos.map((c: any) => (
-          <div key={c.id}>
-            {c.semestre} - aberto: {String(c.periodoMatriculaAberto)}
-            <button onClick={async () => { await abrirPeriodoCurriculo(c.id); carregar() }}>Abrir</button>
-            <button onClick={async () => { await fecharPeriodoCurriculo(c.id); carregar() }}>Fechar</button>
-            <button onClick={async () => { await encerrarEChecarCurriculo(c.id); setMsg("Encerrado e checado"); carregar() }}>Encerrar e Checar</button>
+    <Layout user={user} navItems={navItems} active={secao} onNavigate={setSecao} onLogout={onLogout}>
+      <div className="page">
+        <PageHeader
+          title={info.titulo}
+          subtitle={info.subtitulo}
+          actions={
+            <>
+              <span className="topbar-role">
+                <Icon name="user" size={13} />
+                {roleLabel(user.tipo)}
+              </span>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => void recarregar()}>
+                <Icon name="refresh" size={14} />
+                Atualizar
+              </button>
+            </>
+          }
+        />
+
+        {erro && <Alert kind="error" onClose={() => setErro("")}>{erro}</Alert>}
+        {carregando && (
+          <div className="loading-bar" aria-label="Carregando">
+            <span />
           </div>
-        ))}
+        )}
+
+        {secao === "visao" && <Overview dados={dados} onNavigate={setSecao} />}
+        {secao === "usuarios" && <UsuariosPanel dados={dados} user={user} recarregar={recarregar} onNavigate={setSecao} />}
+        {secao === "cursos" && <CursosPanel dados={dados} user={user} recarregar={recarregar} onNavigate={setSecao} />}
+        {secao === "disciplinas" && (
+          <DisciplinasPanel dados={dados} user={user} recarregar={recarregar} onNavigate={setSecao} />
+        )}
+        {secao === "curriculos" && (
+          <CurriculosPanel dados={dados} user={user} recarregar={recarregar} onNavigate={setSecao} />
+        )}
       </div>
-      <p>{msg}</p>
-    </div>
+    </Layout>
   )
 }
