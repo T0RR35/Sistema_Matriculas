@@ -4,7 +4,7 @@ Sistema web para informatizar o processo de matriculas (back-end em Spring Boot 
 
 ## Status
 
-Em desenvolvimento. Back-end inicial implementado (API REST). Front-end inicial com telas simples (login, aluno, professor, secretaria).
+Funcional. Back-end REST e front-end React cobrindo os fluxos de secretaria, aluno e professor. A interface prioriza telas simples e funcionais (tabelas e formulários), sem elementos decorativos.
 
 ## Tecnologias
 
@@ -50,6 +50,31 @@ Em desenvolvimento. Back-end inicial implementado (API REST). Front-end inicial 
    ```bash
    npm run dev
    ```
+
+## Contas de demonstração
+
+O seed é criado automaticamente quando o banco está vazio (`DataLoader`). Senhas padrão `123`:
+
+| Perfil | Login | Senha |
+| --- | --- | --- |
+| Secretaria | `admin` | `123` |
+| Aluno | `aluno` | `123` |
+| Aluno | `helena` | `123` |
+| Professor | `prof` | `123` |
+
+> Se o banco já possuir usuários, o seed não roda novamente. Limpe a base para recarregar os dados de demonstração.
+
+## Requisitos atendidos
+
+- Secretaria gera o currículo de cada semestre e mantém disciplinas, cursos, professores e alunos.
+- Curso possui nome, quantidade de créditos e é composto por disciplinas.
+- Aluno pode se matricular em até 4 disciplinas obrigatórias e 2 optativas por currículo.
+- Durante o período aberto o aluno pode matricular-se e cancelar matrículas anteriores.
+- Ao encerrar o período, disciplinas com pelo menos 3 alunos são ativadas; as demais são canceladas.
+- Cada disciplina aceita no máximo 60 alunos e as inscrições fecham quando lotar.
+- Ao finalizar, o sistema de cobrança é notificado com as disciplinas do semestre.
+- Professores consultam os alunos matriculados em cada disciplina.
+- Todos os usuários têm senha validada no login (hash BCrypt).
 
 ## Endpoints principais (resumo)
 
