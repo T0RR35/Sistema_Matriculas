@@ -15,9 +15,9 @@ Sistema web desenvolvido para informatizar e facilitar o processo de matrículas
 **Etapa atual:** Planejamento e modelagem do sistema.
 
 - [x] Definição inicial dos requisitos.
-- [ ] Diagrama de Casos de Uso.
-- [ ] Histórias de Usuário.
-- [ ] Diagrama de Classes.
+- [x] Diagrama de Casos de Uso.
+- [x] Histórias de Usuário.
+- [x] Diagrama de Classes.
 - [ ] Estrutura inicial do Back-end.
 - [ ] Implementação da autenticação.
 - [ ] Implementação das funcionalidades principais.
@@ -163,7 +163,74 @@ Desenvolver uma aplicação web para gerenciamento do processo de matrículas un
 
 ## 👤 Histórias de Usuário
 
-As histórias de usuário descrevem as principais necessidades dos usuários do sistema, considerando seus respectivos perfis e permissões.
+## Autenticação
+ 
+### 1. Login
+Como usuário (aluno, professor ou secretaria), quero fazer login com minha senha, para acessar apenas as funções do meu perfil.
+ 
+- Login inválido é rejeitado com mensagem de erro.
+ 
+## Aluno
+ 
+### 2. Matrícula em disciplinas obrigatórias
+Como aluno, quero me matricular em até 4 disciplinas obrigatórias, para compor minha grade do semestre.
+ 
+- Só é possível durante o período de matrículas.
+ 
+### 3. Matrícula em disciplinas optativas
+Como aluno, quero me matricular em 2 disciplinas optativas como alternativas, para ter opções caso uma obrigatória seja cancelada.
+ 
+- O sistema não aceita mais de 2 optativas.
+ 
+### 4. Cancelamento de matrícula
+Como aluno, quero cancelar uma matrícula feita anteriormente, para ajustar minha grade antes do fim do período.
+ 
+- O cancelamento só é permitido dentro do período de matrículas.
+ 
+### 5. Bloqueio de disciplinas lotadas
+Como aluno, quero ser impedido de me matricular em disciplinas lotadas, para saber quando não há mais vagas.
+ 
+- A inscrição é encerrada ao atingir 60 alunos, com aviso claro.
+ 
+### 6. Consulta das minhas matrículas
+Como aluno, quero ver as disciplinas em que estou matriculado, para conferir minha grade.
+ 
+- A lista mostra o tipo de cada uma (obrigatória ou optativa).
+ 
+## Professor
+ 
+### 7. Consulta de alunos matriculados
+Como professor, quero consultar os alunos matriculados em cada uma das minhas disciplinas, para me preparar para o semestre.
+ 
+- Só aparecem as disciplinas em que o professor leciona.
+ 
+## Secretaria
+ 
+### 8. Geração do currículo do semestre
+Como secretaria, quero gerar o currículo do semestre, para definir quais disciplinas serão ofertadas.
+ 
+- Cada disciplina tem nome, créditos e professor.
+ 
+### 9. Manutenção de cadastros
+Como secretaria, quero cadastrar e manter disciplinas, professores e alunos, para manter os dados da universidade atualizados.
+ 
+### 10. Controle do período de matrículas
+Como secretaria, quero abrir e encerrar o período de matrículas, para controlar quando os alunos podem se inscrever ou cancelar.
+ 
+### 11. Cancelamento de disciplinas com poucos alunos
+Como secretaria, quero que disciplinas com menos de 3 alunos sejam canceladas ao fim do período, para não ofertar turmas inviáveis.
+ 
+- As demais disciplinas ficam ativas para o semestre seguinte.
+ 
+### 12. Consulta do resultado da ativação
+Como secretaria, quero ver quais disciplinas foram ativadas ou canceladas, para avisar alunos e professores.
+ 
+## Integração
+ 
+### 13. Notificação ao sistema de cobranças
+Como sistema de cobranças, quero ser notificado quando um aluno conclui sua matrícula no semestre, para cobrar as disciplinas corretas.
+ 
+- A notificação contém o aluno e as disciplinas do semestre.
 
 ### 🔐 Autenticação
 
